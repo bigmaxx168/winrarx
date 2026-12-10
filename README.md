@@ -1,6 +1,6 @@
-# WinrarX
+﻿# WinrarX
 
-**A WinRAR-style archive manager for Windows — one native executable, no toolkit, no runtime, no telemetry.**
+**A WinRAR-style archive manager for Windows â€” one native executable, no toolkit, no runtime, no telemetry.**
 
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%20installer-2ea44f?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest)
 [![All releases](https://img.shields.io/badge/releases-all%20versions-555?style=for-the-badge)](https://github.com/bigmaxx168/winrarx/releases)
@@ -15,8 +15,8 @@
 WinrarX is a complete archive manager for Windows that recreates the classic
 WinRAR workflow in a modern, self-contained program. It browses the file system
 in a folder tree and a details list, opens archives in place, and gives you the
-same commands you already know — Add, Extract To, Test, View, Delete, Find,
-Wizard, Info and Repair — as a native toolbar with captions, just like the
+same commands you already know â€” Add, Extract To, Test, View, Delete, Find,
+Wizard, Info and Repair â€” as a native toolbar with captions, just like the
 original.
 
 Everything is implemented directly against the Win32 API in Rust. There is no
@@ -56,7 +56,7 @@ native window, the same keyboard and mouse habits as WinRAR, and an archive
 engine that does the work in-process.
 
 The project also serves as a reference for what a modern Win32 application can
-still look like in Rust — owner-drawn toolbar with hover states, live column
+still look like in Rust â€” owner-drawn toolbar with hover states, live column
 sorting, a lazily populated folder tree, per-monitor fonts, drag and drop,
 per-user file associations with a correct `UserChoice` hash, and a dark theme
 that repaints the non-client area instead of ignoring it.
@@ -71,8 +71,8 @@ that repaints the non-client area instead of ignoring it.
 | --- | --- |
 | ![Archive view](docs/screenshot-archive.png) | ![Folder pane hidden](docs/screenshot-folders.png) |
 
-The status bar always shows the current totals — folders, files, size and the
-compressed size inside an archive — and a link back to the project home.
+The status bar always shows the current totals â€” folders, files, size and the
+compressed size inside an archive â€” and a link back to the project home.
 
 ## Features
 
@@ -96,17 +96,17 @@ compressed size inside an archive — and a link back to the project home.
 The tree is visible by default and hides itself after a moment once the pointer
 leaves it, giving the list the full width of the window. It comes back when you
 touch the left edge, and the **Folders** toolbar button (or
-**Options → Show folders pane**) pins or releases it. The divider between the
+**Options â†’ Show folders pane**) pins or releases it. The divider between the
 tree and the list can be dragged to resize the pane; the width is remembered
 per user.
 
 ### Archive handling
 
-- **ZIP** — list, create, add to an existing archive, extract, test, delete
+- **ZIP** â€” list, create, add to an existing archive, extract, test, delete
   entries, read and write comments, AES-256 and legacy ZipCrypto passwords.
-- **7z** — list and extract.
-- **TAR / TAR.GZ / TGZ** — list and extract.
-- **RAR** — list, extract and test through the `UnRAR.exe` that ships with
+- **7z** â€” list and extract.
+- **TAR / TAR.GZ / TGZ** â€” list and extract.
+- **RAR** â€” list, extract and test through the `UnRAR.exe` that ships with
   WinRAR (WinrarX never redistributes it).
 
 Inside an archive the list becomes a folder browser: double-click a folder
@@ -132,7 +132,7 @@ progress with a working cancel button, and a folder picker.
 
 ### Appearance
 
-- Light and dark themes, switchable at runtime from **Options → Dark mode**.
+- Light and dark themes, switchable at runtime from **Options â†’ Dark mode**.
   The dark palette covers the toolbar, address bar, list, header, tree, status
   bar, scroll bars and the title bar, and the choice is stored per user.
 - The folder pane, splitter and status link are custom painted, so they follow
@@ -142,11 +142,11 @@ progress with a working cancel button, and a folder picker.
 
 | Format | Browse | Extract | Create | Add / delete | Test | Notes |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| ZIP | ✅ | ✅ | ✅ | ✅ | ✅ | AES-256 and ZipCrypto, comments |
-| RAR | ✅ | ✅ | — | — | ✅ | needs `UnRAR.exe` from WinRAR |
-| 7z | ✅ | ✅ | — | — | — | read-only |
-| TAR | ✅ | ✅ | — | — | — | read-only |
-| TAR.GZ / TGZ | ✅ | ✅ | — | — | — | read-only |
+| ZIP | âœ… | âœ… | âœ… | âœ… | âœ… | AES-256 and ZipCrypto, comments |
+| RAR | âœ… | âœ… | â€” | â€” | âœ… | needs `UnRAR.exe` from WinRAR |
+| 7z | âœ… | âœ… | â€” | â€” | â€” | read-only |
+| TAR | âœ… | âœ… | â€” | â€” | â€” | read-only |
+| TAR.GZ / TGZ | âœ… | âœ… | â€” | â€” | â€” | read-only |
 
 ## Requirements
 
@@ -167,9 +167,9 @@ and run it.
 
 | Installer | Scope | Administrator |
 | --- | --- | --- |
-| `WinrarX-Setup-<version>.exe` | current user, `%LOCALAPPDATA%\Programs\WinrarX`, `HKCU` | no |
-| `WinrarX-Setup-<version>-machine.exe` | all users, `%ProgramFiles%\WinrarX`, `HKLM` | yes |
-| `WinrarX-<version>-portable.zip` | anywhere, single `WinrarX.exe`, no installation | no |
+| `WinrarX-Setup.exe` | current user, `%LOCALAPPDATA%\Programs\WinrarX`, `HKCU` | no |
+| `WinrarX-Setup-machine.exe` | all users, `%ProgramFiles%\WinrarX`, `HKLM` | yes |
+| `WinrarX-portable.zip` | anywhere, single `WinrarX.exe`, no installation | no |
 
 Both install Start menu and desktop shortcuts, an *Apps & features* entry, an
 `App Paths` entry so `WinrarX` works from any prompt, and register the archive
@@ -178,7 +178,7 @@ types. Uninstall from *Apps & features* or run `Uninstall.exe`.
 Silent installation:
 
 ```bat
-WinrarX-Setup-1.0.0.exe /S
+WinrarX-Setup.exe /S
 Uninstall.exe /S
 ```
 
@@ -187,7 +187,7 @@ Uninstall.exe /S
 The installer registers all supported types and enables them in *Open with*.
 Windows 11 24H2 and later no longer honour the legacy per-user `UserChoice`
 hash, so on those builds Windows asks for one confirmation: the last installer
-page opens *Settings → Apps → Default apps* filtered to WinrarX, where a single
+page opens *Settings â†’ Apps â†’ Default apps* filtered to WinrarX, where a single
 click makes it the default handler for the six archive types.
 
 Registration can be refreshed at any time without running the installer:
@@ -218,8 +218,8 @@ WinrarX.exe --unassociate   :: remove the registration
 The project pins the GNU toolchain because it builds with `windres` and needs no
 MSVC installation:
 
-- `rust-toolchain.toml` → `stable-x86_64-pc-windows-gnu`
-- `.cargo/config.toml` → default target `x86_64-pc-windows-gnu`
+- `rust-toolchain.toml` â†’ `stable-x86_64-pc-windows-gnu`
+- `.cargo/config.toml` â†’ default target `x86_64-pc-windows-gnu`
 
 ```bat
 cargo build             :: debug build
@@ -296,3 +296,4 @@ Released under the MIT License. See [LICENSE](LICENSE).
 ---
 
 Built by [elzylabs.com](https://elzylabs.com).
+
