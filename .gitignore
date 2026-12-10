@@ -1,0 +1,13 @@
+# Build output
+/target/
+/dist/
+
+# Local logs from test runs
+*.log
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
