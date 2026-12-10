@@ -161,10 +161,15 @@ progress with a working cancel button, and a folder picker.
 Download the installer from the [latest release](https://github.com/bigmaxx168/winrarx/releases/latest)
 and run it.
 
+[![Per-user installer](https://img.shields.io/badge/Download-per--user%20installer-2ea44f?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-Setup-1.0.0.exe)
+[![Machine-wide installer](https://img.shields.io/badge/Download-machine--wide%20installer-1f6feb?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-Setup-1.0.0-machine.exe)
+[![Portable build](https://img.shields.io/badge/Download-portable%20zip-555?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-1.0.0-portable.zip)
+
 | Installer | Scope | Administrator |
 | --- | --- | --- |
 | `WinrarX-Setup-<version>.exe` | current user, `%LOCALAPPDATA%\Programs\WinrarX`, `HKCU` | no |
 | `WinrarX-Setup-<version>-machine.exe` | all users, `%ProgramFiles%\WinrarX`, `HKLM` | yes |
+| `WinrarX-<version>-portable.zip` | anywhere, single `WinrarX.exe`, no installation | no |
 
 Both install Start menu and desktop shortcuts, an *Apps & features* entry, an
 `App Paths` entry so `WinrarX` works from any prompt, and register the archive
