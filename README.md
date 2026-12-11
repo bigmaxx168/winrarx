@@ -161,8 +161,8 @@ progress with a working cancel button, and a folder picker.
 Download the installer from the [latest release](https://github.com/bigmaxx168/winrarx/releases/latest)
 and run it.
 
-[![Per-user installer](https://img.shields.io/badge/Download-per--user%20installer-2ea44f?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-Setup-1.0.0.exe)
-[![Machine-wide installer](https://img.shields.io/badge/Download-machine--wide%20installer-1f6feb?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-Setup-1.0.0-machine.exe)
+[![Per-user installer](https://img.shields.io/badge/Download-per--user%20installer-2ea44f?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-Setup.exe)
+[![Machine-wide installer](https://img.shields.io/badge/Download-machine--wide%20installer-1f6feb?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-Setup-machine.exe)
 [![Portable build](https://img.shields.io/badge/Download-portable%20zip-555?style=flat-square&logo=windows11&logoColor=white)](https://github.com/bigmaxx168/winrarx/releases/latest/download/WinrarX-portable.zip)
 
 | Installer | Scope | Administrator |
