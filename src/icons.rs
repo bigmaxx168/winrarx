@@ -3,7 +3,7 @@
 use crate::paint::{Canvas, Rgba};
 use winapi::shared::minwindef::{DWORD, UINT};
 use winapi::shared::windef::{HBITMAP, HICON};
-use winapi::um::commctrl::{ImageList_AddIcon, ImageList_Create, HIMAGELIST, ILC_COLOR32};
+use winapi::um::commctrl::{ImageList_AddIcon, ImageList_Create, HIMAGELIST, ILC_COLOR32, ILC_MASK};
 use winapi::um::wingdi::{
     CreateBitmap, CreateDIBSection, DeleteObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB,
     DIB_RGB_COLORS,
@@ -353,6 +353,41 @@ fn strip(draw: &[fn(&mut Canvas)], size: usize, design: f32) -> Vec<u8> {
     out
 }
 
+/// Builds a 1bpp AND mask for an RGBA bitmap: a set bit marks a transparent
+/// pixel. Rows are written top-down to match the top-down colour DIB that goes
+/// into the same icon; `CreateBitmap` copies them in the order given.
+fn and_mask(rgba: &[u8], size: usize) -> Vec<u8> {
+    let stride = (size + 15) / 16 * 2;
+    let mut mask = vec![0u8; stride * size];
+    for y in 0..size {
+        for x in 0..size {
+            if rgba[(y * size + x) * 4 + 3] < 128 {
+                mask[y * stride + x / 8] |= 0x80 >> (x % 8);
+            }
+        }
+    }
+    mask
+}
+
+/// Turns one RGBA square into an `HICON` with a proper transparency mask.
+unsafe fn make_icon(rgba: &[u8], size: usize) -> HICON {
+    let color = dib_impl(size as i32, size as i32, rgba, false);
+    let mask_bits = and_mask(rgba, size);
+    let mask = CreateBitmap(size as i32, size as i32, 1, 1, mask_bits.as_ptr() as *const _);
+    let mut ii: ICONINFO = std::mem::zeroed();
+    ii.fIcon = 1;
+    ii.hbmMask = mask;
+    ii.hbmColor = color;
+    let icon = CreateIconIndirect(&mut ii);
+    if !color.is_null() {
+        DeleteObject(color as _);
+    }
+    if !mask.is_null() {
+        DeleteObject(mask as _);
+    }
+    icon
+}
+
 /// Builds an image list from a horizontal strip of 32bpp icons.
 ///
 /// Each cell is turned into an `HICON` and added with `ImageList_AddIcon`.
@@ -361,7 +396,9 @@ fn strip(draw: &[fn(&mut Canvas)], size: usize, design: f32) -> Vec<u8> {
 /// no such problem and keeps the alpha channel.
 fn make_imagelist(px: &[u8], size: i32, count: usize) -> HIMAGELIST {
     unsafe {
-        let il = ImageList_Create(size, size, ILC_COLOR32, count as i32, 0);
+        // ILC_MASK is required: the list and tree views draw with ILD_TRANSPARENT,
+        // which is a no-op without a mask, so transparent pixels would paint black.
+        let il = ImageList_Create(size, size, ILC_COLOR32 | ILC_MASK, count as i32, 0);
         if il.is_null() {
             return il;
         }
@@ -372,22 +409,10 @@ fn make_imagelist(px: &[u8], size: i32, count: usize) -> HIMAGELIST {
                 let src = (y * s * count + i * s) * 4;
                 cell[y * s * 4..(y + 1) * s * 4].copy_from_slice(&px[src..src + s * 4]);
             }
-            let color = dib_impl(size, size, &cell, false);
-            let mask = CreateBitmap(size, size, 1, 1, std::ptr::null());
-            let mut ii: ICONINFO = std::mem::zeroed();
-            ii.fIcon = 1;
-            ii.hbmMask = mask;
-            ii.hbmColor = color;
-            let icon = CreateIconIndirect(&mut ii);
+            let icon = make_icon(&cell, s);
             if !icon.is_null() {
                 ImageList_AddIcon(il, icon);
                 winapi::um::winuser::DestroyIcon(icon);
-            }
-            if !color.is_null() {
-                DeleteObject(color as _);
-            }
-            if !mask.is_null() {
-                DeleteObject(mask as _);
             }
         }
         il
@@ -520,7 +545,8 @@ pub fn up_icon() -> HICON {
     let px = c.finish(size);
     unsafe {
         let color = dib(size as i32, size as i32, &px);
-        let mask = CreateBitmap(size as i32, size as i32, 1, 1, std::ptr::null());
+        let mask_bits = and_mask(&px, size);
+        let mask = CreateBitmap(size as i32, size as i32, 1, 1, mask_bits.as_ptr() as *const _);
         let mut ii: ICONINFO = std::mem::zeroed();
         ii.fIcon = 1;
         ii.hbmMask = mask;
@@ -542,7 +568,8 @@ pub fn app_icon() -> HICON {
     let px = c.finish(32);
     unsafe {
         let color = dib(32, 32, &px);
-        let mask = CreateBitmap(32, 32, 1, 1, std::ptr::null());
+        let mask_bits = and_mask(&px, 32);
+        let mask = CreateBitmap(32, 32, 1, 1, mask_bits.as_ptr() as *const _);
         let mut ii: ICONINFO = std::mem::zeroed();
         ii.fIcon = 1;
         ii.hbmMask = mask;
@@ -568,5 +595,3 @@ pub fn menu_bitmap() -> HBITMAP {
 // Keep the raw types referenced so unused-import warnings stay away on older winapi.
 #[allow(dead_code)]
 fn _types(_: DWORD, _: UINT) {}
-
-
