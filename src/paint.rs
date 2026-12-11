@@ -15,8 +15,15 @@ impl Canvas {
     /// `out` is the final icon size in pixels (16 or 32). The logical drawing
     /// coordinate system is always 32x32, so icons share one set of shapes.
     pub fn new(out: usize) -> Self {
+        Self::with_design(out, 32.0)
+    }
+
+    /// Same as [`Canvas::new`] but with an explicit logical coordinate space.
+    /// The 16x16 list icons are drawn in a 16-unit space and scaled up to fill
+    /// the cell.
+    pub fn with_design(out: usize, design: f32) -> Self {
         let hi = out * 4;
-        Canvas { hi, scale: hi as f32 / 32.0, buf: vec![[0.0; 4]; hi * hi] }
+        Canvas { hi, scale: hi as f32 / design, buf: vec![[0.0; 4]; hi * hi] }
     }
 
     #[inline]

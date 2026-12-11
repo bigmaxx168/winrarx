@@ -1,4 +1,4 @@
-﻿//! Main window, controls, navigation and commands.
+//! Main window, controls, navigation and commands.
 
 use crate::archive::{self, ArchKind, Entry};
 use crate::{dialogs, icons, prefs, ui, util};
@@ -15,6 +15,9 @@ use winapi::um::wingdi::{
 };
 use winapi::um::shellapi::{DragAcceptFiles, DragFinish, DragQueryFileW, HDROP};
 use winapi::um::winuser::*;
+
+/// Product name shown in the title bar, the About box and the installer.
+pub const APP_TITLE: &str = "WinrarX - Archive Manager in Rust";
 
 const CMD_OPEN: u32 = 100;
 const CMD_EXIT: u32 = 101;
@@ -369,8 +372,8 @@ impl App {
             WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
             6,
             top + 4,
+            36,
             28,
-            24,
             self.hwnd,
             900 as HMENU,
             ui::hinstance(),
@@ -384,10 +387,10 @@ impl App {
             util::wide("EDIT").as_ptr(),
             std::ptr::null(),
             WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
-            40,
+            48,
             top + 4,
             400,
-            24,
+            26,
             self.hwnd,
             901 as HMENU,
             ui::hinstance(),
@@ -416,7 +419,6 @@ impl App {
         self.tree = tree;
         ui::set_font(tree, self.font);
         SendMessageW(tree, TVM_SETIMAGELIST, TVSIL_NORMAL as WPARAM, self.small_icons as LPARAM);
-        SendMessageW(tree, TVM_SETITEMHEIGHT, 18, 0);
     }
 
     unsafe fn create_list(&mut self) {
@@ -691,9 +693,9 @@ impl App {
         let h = rc.bottom;
         MoveWindow(self.toolbar, 0, 0, w, self.toolbar_h, 1);
         let top = self.toolbar_h + 2;
-        MoveWindow(self.up_btn, 6, top + 3, 28, 24, 1);
-        MoveWindow(self.address, 40, top + 3, (w - 46).max(100), 24, 1);
-        self.content_top = top + 32;
+        MoveWindow(self.up_btn, 6, top + 3, 36, 28, 1);
+        MoveWindow(self.address, 48, top + 3, (w - 54).max(100), 26, 1);
+        self.content_top = top + 38;
         SendMessageW(self.status, WM_SIZE, 0, 0);
         let parts = [(w - 300).max(200), (w - 170).max(260), -1];
         SendMessageW(self.status, SB_SETPARTS, 3, parts.as_ptr() as LPARAM);
@@ -788,8 +790,9 @@ impl App {
             SetWindowTheme(self.tree, dark_theme.as_ptr(), std::ptr::null());
             SetWindowTheme(self.list, dark_theme.as_ptr(), std::ptr::null());
         } else {
-            SetWindowTheme(self.tree, std::ptr::null(), std::ptr::null());
-            SetWindowTheme(self.list, std::ptr::null(), std::ptr::null());
+            let empty = util::wide("");
+            SetWindowTheme(self.tree, empty.as_ptr(), empty.as_ptr());
+            SetWindowTheme(self.list, empty.as_ptr(), empty.as_ptr());
         }
 
         SendMessageW(self.tree, TVM_SETBKCOLOR, 0, pal.field() as LPARAM);
@@ -813,8 +816,14 @@ impl App {
         }
 
         for h in [self.hwnd, self.toolbar, self.tree, self.list, self.header, self.status, self.up_btn, self.address] {
-            InvalidateRect(h, std::ptr::null(), 0);
+            InvalidateRect(h, std::ptr::null(), 1);
         }
+        RedrawWindow(
+            self.hwnd,
+            std::ptr::null(),
+            std::ptr::null_mut(),
+            RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW,
+        );
     }
 
     /// Paints the window background and the folder-pane handle strip that sits
@@ -989,8 +998,8 @@ impl App {
             FillRect(di.hDC, &r, self.brushes.hot);
         }
         if !self.up_icon.is_null() {
-            let w = 16;
-            let h = 16;
+            let w = 24;
+            let h = 24;
             let x = (di.rcItem.left + di.rcItem.right - w) / 2;
             let y = (di.rcItem.top + di.rcItem.bottom - h) / 2;
             DrawIconEx(di.hDC, x, y, self.up_icon, 0, 0, 0, std::ptr::null_mut(), 3);
@@ -1126,18 +1135,7 @@ impl App {
             }
         };
         ui::set_text(self.address, &text);
-        let title = match &self.view {
-            View::Fs(dir) => folder_name(dir),
-            View::Archive { path, inner, .. } => {
-                let base = folder_name(path);
-                if inner.is_empty() {
-                    base
-                } else {
-                    format!("{} - {}", base, inner.replace('/', "\\"))
-                }
-            }
-        };
-        SetWindowTextW(self.hwnd, util::wide(&title).as_ptr());
+        SetWindowTextW(self.hwnd, util::wide(APP_TITLE).as_ptr());
     }
 
     unsafe fn update_status(&self) {
@@ -1744,7 +1742,7 @@ impl App {
             CMD_ABOUT => {
                 util::info(
                     self.hwnd,
-                    "WinrarX 1.0\n\nA WinRAR-style archive manager written in Rust.\n\nSupported formats:\nZIP (read/write), 7Z (read), TAR/GZ (read), RAR (read, needs UnRAR.exe).\n\nBuilt by elzylabs.com\nhttps://elzylabs.com",
+                    "WinrarX - Archive Manager in Rust 1.0\n\nA WinRAR-style archive manager written in Rust.\n\nSupported formats:\nZIP (read/write), 7Z (read), TAR/GZ (read), RAR (read, needs UnRAR.exe).\n\nBuilt by elzylabs.com\nhttps://elzylabs.com",
                 );
             }
             CMD_ELZY => util::open_url("https://elzylabs.com"),
@@ -2406,13 +2404,6 @@ unsafe fn load_app_icon() -> HICON {
 }
 
 /// Last path component, used for the window title like WinRAR does.
-fn folder_name(p: &Path) -> String {
-    p.file_name()
-        .map(|s| s.to_string_lossy().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| p.to_string_lossy().to_string())
-}
-
 fn has_subdirs(p: &Path) -> bool {
     match std::fs::read_dir(p) {
         Ok(rd) => rd.flatten().any(|e| e.path().is_dir()),

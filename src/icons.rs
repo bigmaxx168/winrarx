@@ -1,9 +1,9 @@
-﻿//! Programmatically drawn icons (WinRAR-style toolbar, list and app icons).
+//! Programmatically drawn icons (WinRAR-style toolbar, list and app icons).
 
 use crate::paint::{Canvas, Rgba};
 use winapi::shared::minwindef::{DWORD, UINT};
 use winapi::shared::windef::{HBITMAP, HICON};
-use winapi::um::commctrl::{ImageList_Add, ImageList_Create, HIMAGELIST, ILC_COLOR32, ILC_MASK};
+use winapi::um::commctrl::{ImageList_AddIcon, ImageList_Create, HIMAGELIST, ILC_COLOR32};
 use winapi::um::wingdi::{
     CreateBitmap, CreateDIBSection, DeleteObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB,
     DIB_RGB_COLORS,
@@ -40,6 +40,10 @@ pub const TOOL_COUNT: usize = 10;
 /// Toolbar image size. The bitmap set in `assets/toolbar` is 48x48 and is
 /// embedded so the exe stays self-contained.
 pub const TOOL_SIZE: usize = 48;
+
+/// Size of the folder/file icons used by the tree and the details list. The
+/// drawn set is rendered at 24 px so folder rows are easy to read.
+pub const SMALL_SIZE: usize = 24;
 
 const TOOL_BMPS: [&[u8]; 9] = [
     include_bytes!("../assets/toolbar/Add.bmp"),
@@ -333,11 +337,11 @@ fn dib_impl(width: i32, height: i32, rgba: &[u8], premul: bool) -> HBITMAP {
     }
 }
 
-fn strip(draw: &[fn(&mut Canvas)], size: usize) -> Vec<u8> {
+fn strip(draw: &[fn(&mut Canvas)], size: usize, design: f32) -> Vec<u8> {
     let n = draw.len();
     let mut out = vec![0u8; size * size * 4 * n];
     for (i, f) in draw.iter().enumerate() {
-        let mut c = Canvas::new(size);
+        let mut c = Canvas::with_design(size, design);
         f(&mut c);
         let px = c.finish(size);
         for y in 0..size {
@@ -349,36 +353,42 @@ fn strip(draw: &[fn(&mut Canvas)], size: usize) -> Vec<u8> {
     out
 }
 
-/// Builds an image list from a horizontal strip of 32bpp icons. A 1bpp mask is
-/// added as well so both classic and themed controls draw the transparent
-/// background correctly.
-fn make_imagelist(px: &[u8], size: i32, count: usize, premul: bool) -> HIMAGELIST {
+/// Builds an image list from a horizontal strip of 32bpp icons.
+///
+/// Each cell is turned into an `HICON` and added with `ImageList_AddIcon`.
+/// Feeding a raw 32bpp DIB to `ImageList_Add` makes comctl32 misread the row
+/// stride when a mask is attached, which shears the images; the icon path has
+/// no such problem and keeps the alpha channel.
+fn make_imagelist(px: &[u8], size: i32, count: usize) -> HIMAGELIST {
     unsafe {
-        let w = size * count as i32;
-        let il = ImageList_Create(size, size, ILC_COLOR32 | ILC_MASK, count as i32, 0);
+        let il = ImageList_Create(size, size, ILC_COLOR32, count as i32, 0);
         if il.is_null() {
             return il;
         }
-        let hbm = dib_impl(w, size, px, premul);
-        // 1bpp mask: a set bit makes the pixel transparent.
-        let stride = ((w + 31) / 32 * 4) as usize;
-        let mut mask = vec![0u8; stride * size as usize];
-        for y in 0..size as usize {
-            for x in 0..w as usize {
-                if px[(y * w as usize + x) * 4 + 3] < 96 {
-                    mask[y * stride + x / 8] |= 0x80 >> (x % 8);
-                }
+        let s = size as usize;
+        let mut cell = vec![0u8; s * s * 4];
+        for i in 0..count {
+            for y in 0..s {
+                let src = (y * s * count + i * s) * 4;
+                cell[y * s * 4..(y + 1) * s * 4].copy_from_slice(&px[src..src + s * 4]);
             }
-        }
-        let hmask = CreateBitmap(w, size, 1, 1, mask.as_ptr() as *const _);
-        if !hbm.is_null() {
-            ImageList_Add(il, hbm, hmask);
-        }
-        if !hbm.is_null() {
-            DeleteObject(hbm as _);
-        }
-        if !hmask.is_null() {
-            DeleteObject(hmask as _);
+            let color = dib_impl(size, size, &cell, false);
+            let mask = CreateBitmap(size, size, 1, 1, std::ptr::null());
+            let mut ii: ICONINFO = std::mem::zeroed();
+            ii.fIcon = 1;
+            ii.hbmMask = mask;
+            ii.hbmColor = color;
+            let icon = CreateIconIndirect(&mut ii);
+            if !icon.is_null() {
+                ImageList_AddIcon(il, icon);
+                winapi::um::winuser::DestroyIcon(icon);
+            }
+            if !color.is_null() {
+                DeleteObject(color as _);
+            }
+            if !mask.is_null() {
+                DeleteObject(mask as _);
+            }
         }
         il
     }
@@ -477,9 +487,9 @@ pub fn toolbar_imagelist() -> HIMAGELIST {
             icon_repair,
             icon_folders,
         ];
-        px = strip(&draw, size);
+        px = strip(&draw, size, 32.0);
     }
-    make_imagelist(&px, size as i32, TOOL_COUNT, true)
+    make_imagelist(&px, size as i32, TOOL_COUNT)
 }
 
 pub fn small_imagelist() -> HIMAGELIST {
@@ -491,25 +501,26 @@ pub fn small_imagelist() -> HIMAGELIST {
         small_folder_open,
         |c| small_file(c, [220, 140, 40, 255]),
     ];
-    let px = strip(&draw, 16);
-    make_imagelist(&px, 16, 6, true)
+    let px = strip(&draw, SMALL_SIZE, 16.0);
+    make_imagelist(&px, SMALL_SIZE as i32, 6)
 }
 
 /// The green "up one level" arrow shown left of the address bar in WinRAR.
 pub fn up_icon() -> HICON {
-    let mut c = Canvas::new(16);
+    let size = 24;
+    let mut c = Canvas::with_design(size, 24.0);
     let dark = [26, 88, 24, 255];
     let light = [122, 200, 86, 255];
     let mid = [58, 140, 44, 255];
-    c.poly(&[(8.0, 1.8), (14.3, 8.6), (1.7, 8.6)], dark);
-    c.poly(&[(8.0, 3.4), (12.7, 8.1), (3.3, 8.1)], light);
-    c.fill_rect(5.4, 7.6, 5.2, 7.0, dark);
-    c.fill_rect(6.2, 7.6, 3.6, 6.4, mid);
-    c.fill_rect(6.9, 7.6, 1.2, 6.4, light);
-    let px = c.finish(16);
+    c.poly(&[(12.0, 2.7), (21.5, 12.9), (2.5, 12.9)], dark);
+    c.poly(&[(12.0, 5.1), (19.1, 12.2), (4.9, 12.2)], light);
+    c.fill_rect(8.1, 11.4, 7.8, 10.5, dark);
+    c.fill_rect(9.3, 11.4, 5.4, 9.6, mid);
+    c.fill_rect(10.4, 11.4, 1.8, 9.6, light);
+    let px = c.finish(size);
     unsafe {
-        let color = dib(16, 16, &px);
-        let mask = CreateBitmap(16, 16, 1, 1, std::ptr::null());
+        let color = dib(size as i32, size as i32, &px);
+        let mask = CreateBitmap(size as i32, size as i32, 1, 1, std::ptr::null());
         let mut ii: ICONINFO = std::mem::zeroed();
         ii.fIcon = 1;
         ii.hbmMask = mask;
@@ -557,4 +568,5 @@ pub fn menu_bitmap() -> HBITMAP {
 // Keep the raw types referenced so unused-import warnings stay away on older winapi.
 #[allow(dead_code)]
 fn _types(_: DWORD, _: UINT) {}
+
 

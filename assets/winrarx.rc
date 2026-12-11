@@ -12,13 +12,13 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "CompanyName", "WinrarX"
-            VALUE "FileDescription", "WinrarX archive manager"
+            VALUE "CompanyName", "elzylabs.com"
+            VALUE "FileDescription", "WinrarX - Archive Manager in Rust"
             VALUE "FileVersion", "1.0.0.0"
             VALUE "InternalName", "WinrarX"
             VALUE "LegalCopyright", "Free software"
             VALUE "OriginalFilename", "WinrarX.exe"
-            VALUE "ProductName", "WinrarX"
+            VALUE "ProductName", "WinrarX - Archive Manager in Rust"
             VALUE "ProductVersion", "1.0.0.0"
         END
     END

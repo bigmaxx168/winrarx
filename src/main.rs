@@ -56,7 +56,7 @@ unsafe fn run() {
     let hwnd = CreateWindowExW(
         WS_EX_ACCEPTFILES,
         util::wide("WinrarXMain").as_ptr(),
-        util::wide("WinrarX").as_ptr(),
+        util::wide(app::APP_TITLE).as_ptr(),
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
         CW_USEDEFAULT,
         CW_USEDEFAULT,

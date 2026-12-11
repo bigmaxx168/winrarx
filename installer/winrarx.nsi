@@ -34,6 +34,7 @@ SetCompressorDictSize 32
 !endif
 
 !define APP_NAME "WinrarX"
+!define APP_TITLE "WinrarX - Archive Manager in Rust"
 !define APP_EXE "WinrarX.exe"
 !define APP_KEY "Software\WinrarX"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WinrarX"
@@ -58,18 +59,18 @@ SetCompressorDictSize 32
     !endif
 !endif
 
-Name "${APP_NAME} ${VERSION} (${SCOPE})"
+Name "${APP_TITLE} ${VERSION} (${SCOPE})"
 OutFile "${OUTFILE}"
 InstallDirRegKey ${REGROOT} "${APP_KEY}" "InstallDir"
-BrandingText "${APP_NAME} ${VERSION}"
+BrandingText "${APP_TITLE} ${VERSION}"
 
 !define MUI_ABORTWARNING
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Start ${APP_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "Start ${APP_TITLE}"
 !define MUI_FINISHPAGE_SHOWREADME ""
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Open Default apps to make ${APP_NAME} the default (recommended on Windows 11 24H2 and later)"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "Open Default apps to make ${APP_TITLE} the default (recommended on Windows 11 24H2 and later)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION OpenDefaultApps
 
 !insertmacro MUI_PAGE_WELCOME
@@ -84,8 +85,8 @@ BrandingText "${APP_NAME} ${VERSION}"
 !insertmacro MUI_LANGUAGE "English"
 
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "${APP_NAME}"
-VIAddVersionKey "FileDescription" "${APP_NAME} setup"
+VIAddVersionKey "ProductName" "${APP_TITLE}"
+VIAddVersionKey "FileDescription" "${APP_TITLE} setup"
 VIAddVersionKey "FileVersion" "${VERSION}.0"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Free software"
@@ -150,24 +151,24 @@ Section "WinrarX program" SEC_CORE
 
     WriteRegStr ${REGROOT} "${APP_KEY}" "InstallDir" "$INSTDIR"
     WriteRegStr ${REGROOT} "${APP_KEY}" "Version" "${VERSION}"
-    WriteRegStr ${REGROOT} "${APP_KEY}\Capabilities" "ApplicationName" "${APP_NAME}"
+    WriteRegStr ${REGROOT} "${APP_KEY}\Capabilities" "ApplicationName" "${APP_TITLE}"
     WriteRegStr ${REGROOT} "${APP_KEY}\Capabilities" "ApplicationDescription" \
-        "${APP_NAME} archive manager"
+        "Archive manager for ZIP, RAR, 7z, TAR and GZip files"
     WriteRegStr ${REGROOT} "${APP_KEY}\Capabilities" "ApplicationIcon" "$INSTDIR\${APP_EXE},0"
     WriteRegStr ${REGROOT} "Software\RegisteredApplications" "${APP_NAME}" "${APP_KEY}\Capabilities"
 
     ; "Open with" entry, also used when the exe is dropped on a file.
-    WriteRegStr ${REGROOT} "Software\Classes\Applications\${APP_EXE}" "FriendlyAppName" "${APP_NAME}"
+    WriteRegStr ${REGROOT} "Software\Classes\Applications\${APP_EXE}" "FriendlyAppName" "${APP_TITLE}"
     WriteRegStr ${REGROOT} "Software\Classes\Applications\${APP_EXE}\DefaultIcon" "" "$INSTDIR\${APP_EXE},0"
     WriteRegStr ${REGROOT} "Software\Classes\Applications\${APP_EXE}\shell\open\command" "" \
         '"$INSTDIR\${APP_EXE}" "%1"'
-    WriteRegStr ${REGROOT} "Software\Classes\Applications\${APP_EXE}\shell\open" "FriendlyAppName" "${APP_NAME}"
+    WriteRegStr ${REGROOT} "Software\Classes\Applications\${APP_EXE}\shell\open" "FriendlyAppName" "${APP_TITLE}"
 
     WriteRegStr ${REGROOT} "Software\Microsoft\Windows\CurrentVersion\App Paths\${APP_EXE}" "" \
         "$INSTDIR\${APP_EXE}"
     WriteRegStr ${REGROOT} "Software\Microsoft\Windows\CurrentVersion\App Paths\${APP_EXE}" "Path" "$INSTDIR"
 
-    WriteRegStr ${REGROOT} "${UNINST_KEY}" "DisplayName" "${APP_NAME} ${VERSION}"
+    WriteRegStr ${REGROOT} "${UNINST_KEY}" "DisplayName" "${APP_TITLE} ${VERSION}"
     WriteRegStr ${REGROOT} "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE},0"
     WriteRegStr ${REGROOT} "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr ${REGROOT} "${UNINST_KEY}" "Publisher" "${APP_NAME}"
@@ -284,3 +285,4 @@ Section "Uninstall"
 
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
+
