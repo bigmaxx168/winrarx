@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" height="112" alt="WinrarX">
+  <img src="docs/icon.png?v=2" width="112" height="112" alt="WinrarX">
 </p>
 
 <h1 align="center">WinrarX - Archive Manager in Rust</h1>
@@ -26,7 +26,7 @@
   <a href="#privacy"><img src="https://img.shields.io/badge/telemetry-none-informational" alt="No telemetry"></a>
 </p>
 
-![WinrarX, light theme](docs/screenshot-light.png)
+![WinrarX, light theme](docs/screenshot-light.png?v=2)
 
 WinrarX is a complete archive manager for Windows that recreates the classic
 WinRAR workflow in a modern, self-contained program. It browses the file system
@@ -81,11 +81,11 @@ that repaints the non-client area instead of ignoring it.
 
 | Light theme | Dark theme |
 | --- | --- |
-| ![Light theme](docs/screenshot-light.png) | ![Dark theme](docs/screenshot-dark.png) |
+| ![Light theme](docs/screenshot-light.png?v=2) | ![Dark theme](docs/screenshot-dark.png?v=2) |
 
 | Archive contents | Folder pane hidden |
 | --- | --- |
-| ![Archive view](docs/screenshot-archive.png) | ![Folder pane hidden](docs/screenshot-folders.png) |
+| ![Archive view](docs/screenshot-archive.png?v=2) | ![Folder pane hidden](docs/screenshot-folders.png?v=2) |
 
 The status bar always shows the current totals — folders, files, size and the
 compressed size inside an archive — and a link back to the project home.
