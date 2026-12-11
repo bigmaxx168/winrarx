@@ -2,7 +2,12 @@
 name = "winrarx"
 version = "1.0.0"
 edition = "2021"
-description = "WinrarX - archive manager for Windows"
+description = "WinrarX - Archive Manager in Rust: a WinRAR-style archive manager for Windows, built on the raw Win32 API"
+authors = ["elzylabs.com"]
+license = "MIT"
+repository = "https://github.com/bigmaxx168/WinrarX"
+homepage = "https://elzylabs.com"
+readme = "README.md"
 
 [[bin]]
 name = "WinrarX"
